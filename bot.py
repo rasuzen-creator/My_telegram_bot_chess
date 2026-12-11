@@ -26,7 +26,12 @@ ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "").split(",") if x.strip()}
 BASE_URL = os.getenv("RENDER_EXTERNAL_URL")  # Render o'zi beradi
 SECRET = os.getenv("WEBHOOK_SECRET", "chess-secret-token")
 PORT = int(os.getenv("PORT", "10000"))
-DATABASE_URL = os.environ["DATABASE_URL"]  # Supabase Session pooler URI
+# Supabase Session pooler (parol URL ichida emas, alohida beriladi)
+DB_HOST = os.environ["DB_HOST"]
+DB_USER = os.environ["DB_USER"]
+DB_PASSWORD = os.environ["DB_PASSWORD"]
+DB_PORT = int(os.getenv("DB_PORT", "5432"))
+DB_NAME = os.getenv("DB_NAME", "postgres")
 REF_POINTS = 10
 
 # ---------- Ma'lumotlar bazasi (Supabase Postgres) ----------
@@ -36,7 +41,9 @@ pool: asyncpg.Pool = None
 async def init_db():
     global pool
     pool = await asyncpg.create_pool(
-        DATABASE_URL, min_size=1, max_size=3, ssl="require", statement_cache_size=0
+        host=DB_HOST, port=DB_PORT, user=DB_USER,
+        password=DB_PASSWORD, database=DB_NAME,
+        min_size=1, max_size=3, ssl="require", statement_cache_size=0,
     )
     await pool.execute(
         "CREATE TABLE IF NOT EXISTS chess_users("
